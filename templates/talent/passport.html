@@ -1,0 +1,48 @@
+{% extends "talent/base.html" %}
+{% block title %}{{ profile.name }}'s SkillProof passport{% endblock %}
+{% block content %}
+<div class="passport-head">
+  <div><p class="eyebrow">SKILLPROOF PASSPORT</p><h1>{{ profile.name }}</h1><p class="hero-copy">{{ profile.target_role }}</p></div>
+  <a class="button secondary" href="{% url 'home' %}">＋ New profile</a>
+</div>
+<div class="notice"><strong>Evidence status:</strong> This prototype records self-reported profile details and a keyword-based practice assessment. It does not verify identity, credentials, professional licensing, or job readiness.</div>
+
+<div class="dashboard-grid">
+  <section class="panel">
+    <p class="eyebrow">PROFILE</p><h2>Skills and experience</h2>
+    <div class="skill-list">{% for skill in profile.skill_list %}<span class="skill-chip">{{ skill }}</span>{% empty %}<span class="muted">No skills added yet.</span>{% endfor %}</div>
+    <h3>Experience</h3><p class="preserve">{{ profile.experience }}</p>
+    <h3>Portfolio</h3>
+    {% if profile.portfolio_url %}<p><a href="{{ profile.portfolio_url }}" target="_blank" rel="noopener">{{ profile.portfolio_url }}</a></p>{% else %}<p class="muted">No portfolio link added yet.</p>{% endif %}
+    <p><strong>Qualification documents:</strong> {% if profile.has_documents %}Available (self-reported){% else %}Not currently available (self-reported){% endif %}</p>
+  </section>
+  <section class="panel score-panel">
+    <p class="eyebrow">PRACTICE CHALLENGE</p><h2>Response indicators</h2>
+    <div class="score">{{ profile.assessment_score }}<span>/100</span></div>
+    <p class="muted">Demo rubric coverage only — not a measure of overall ability.</p>
+    {% for item in rubric %}
+      <div class="rubric-row"><span>{{ item.name }}</span><strong class="{% if item.met %}good{% else %}needs-work{% endif %}">{% if item.met %}Mentioned{% else %}Not yet mentioned{% endif %}</strong></div>
+    {% endfor %}
+  </section>
+</div>
+
+<section class="panel">
+  <div class="section-heading"><div><p class="eyebrow">MARKET FIT</p><h2>Sample opportunity matches</h2></div><span class="pill">Illustrative roles</span></div>
+  <p class="muted">Matches use skill names entered in the profile. They are examples, not real vacancies or hiring decisions.</p>
+  <div class="role-list">
+    {% for role in matches %}
+      <article class="role-card">
+        <div class="role-title"><div><h3>{{ role.title }}</h3><p>{{ role.description }}</p></div><strong>{{ role.percentage }}%</strong></div>
+        <div class="meter"><span style="width: {{ role.percentage }}%"></span></div>
+        <p><strong>Skills found:</strong> {% if role.overlap %}{{ role.overlap|join:", " }}{% else %}No direct matches yet{% endif %}</p>
+        <p><strong>Skills to explore:</strong> {% if role.gaps %}{{ role.gaps|join:", " }}{% else %}Review evidence and role requirements{% endif %}</p>
+      </article>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="panel next-steps">
+  <p class="eyebrow">YOUR NEXT MOVES</p><h2>Turn evidence into action</h2>
+  <ol>{% for step in next_steps %}<li>{{ step }}</li>{% endfor %}</ol>
+</section>
+{% endblock %}
